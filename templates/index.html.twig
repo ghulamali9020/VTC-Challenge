@@ -1,6 +1,17 @@
 {% extends 'base.html.twig' %}
 {% block body %}
-    <div id="app">here</div>
+    <div id="app">
+        <noscript>
+            <div style="padding: 20px; background: #ffebee; border: 2px solid #f44336; margin: 20px;">
+                <strong>JavaScript is disabled!</strong> Please enable JavaScript to use this application.
+            </div>
+        </noscript>
+    </div>
+    <script>
+        // Immediate test - runs before React
+        console.log('[DIAG] Page loaded, app element exists:', !!document.getElementById('app'));
+        console.log('[DIAG] Scripts should load with defer attribute');
+    </script>
 {% endblock %}
 
 {% block stylesheets %}

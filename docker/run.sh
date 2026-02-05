@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 set -e
 
 timestamp()
@@ -26,7 +26,7 @@ else
     [ -f /etc/php7/conf.d/xdebug.off ] && mv /etc/php7/conf.d/xdebug.off /etc/php7/conf.d/xdebug.ini
 fi
 
-runConsoleSymfonyCommand "cache:clear"
+runConsoleSymfonyCommand "cache:clear --no-warmup"
 
 echo "$(timestamp):[run] Running supervisord";
 /usr/bin/supervisord -c ./docker/config/supervisord.conf

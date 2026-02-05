@@ -1,3 +1,13 @@
 index:
     path: /
     controller: App\Controller\IndexController::index
+
+# Catch-all route for React SPA - must be last to allow API routes to take precedence
+# This route matches any path that doesn't start with "api/"
+spa:
+    path: /{path}
+    controller: App\Controller\IndexController::index
+    requirements:
+        path: "^(?!api).*"
+    defaults:
+        path: null

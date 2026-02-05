@@ -73,4 +73,16 @@ Encore
     //.autoProvidejQuery()
 ;
 
-module.exports = Encore.getWebpackConfig();
+const config = Encore.getWebpackConfig();
+
+// Add TypeScript/TSX file extensions to resolve (merge with existing)
+if (!config.resolve) {
+    config.resolve = {};
+}
+if (!config.resolve.extensions) {
+    config.resolve.extensions = [];
+}
+// Add TypeScript extensions at the beginning for priority
+config.resolve.extensions.unshift('.tsx', '.ts');
+
+module.exports = config;
