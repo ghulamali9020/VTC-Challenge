@@ -54,18 +54,24 @@ const AppContent: React.FC = () => {
         setCurrentPath(path);
     };
 
+    // Check if we're on the confirmation page FIRST (before loading check)
+    // Support both /confirm/{token} and /api/confirm/{token} for backwards compatibility
+    const confirmMatch = currentPath.match(/^\/(?:api\/)?confirm\/(.+)$/);
+    if (confirmMatch) {
+        const token = confirmMatch[1];
+        return (
+            <NavigationContext.Provider value={{ navigate, currentPath }}>
+                <ConfirmationPage token={token} />
+            </NavigationContext.Provider>
+        );
+    }
+
     if (loading) {
         return (
             <LoadingContainer>
                 <div>Loading...</div>
             </LoadingContainer>
         );
-    }
-
-    // Check if we're on the confirmation page
-    const confirmMatch = currentPath.match(/^\/api\/confirm\/(.+)$/);
-    if (confirmMatch) {
-        return <ConfirmationPage token={confirmMatch[1]} />;
     }
 
     if (!user) {

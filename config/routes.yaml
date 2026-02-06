@@ -2,8 +2,19 @@ index:
     path: /
     controller: App\Controller\IndexController::index
 
-# Catch-all route for React SPA - must be last to allow API routes to take precedence
-# This route matches any path that doesn't start with "api/"
+# Email confirmation page - GET request renders React app (must come before POST route)
+confirm_page:
+    path: /api/confirm/{token}
+    controller: App\Controller\IndexController::index
+    methods: [GET]
+
+# API confirmation endpoint - POST only
+api_confirm:
+    path: /api/confirm/{token}
+    controller: App\Controller\Api\ConfirmationController::confirm
+    methods: [POST]
+
+# Catch-all route for React SPA - must be last
 spa:
     path: /{path}
     controller: App\Controller\IndexController::index

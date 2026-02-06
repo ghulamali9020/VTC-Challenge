@@ -21,22 +21,81 @@ class ApiService {
         endpoint: string,
         options: RequestInit = {}
     ): Promise<T> {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers,
-            },
-            credentials: 'include',
-        });
+        try {
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...options.headers,
+                },
+                credentials: 'include',
+            });
 
-        const data = await response.json();
+            // Check if response is JSON
+            const contentType = response.headers.get('content-type') || '';
+            let data;
+            
+            if (contentType.includes('application/json')) {
+                try {
+                    const text = await response.text();
+                    // Check if text is actually JSON before parsing
+                    if (text.trim().startsWith('{') || text.trim().startsWith('[')) {
+                        data = JSON.parse(text);
+                    } else {
+                        // Not JSON, likely HTML error page
+                        throw new Error('Server returned an invalid response');
+                    }
+                } catch (jsonError: any) {
+                    // If JSON parsing fails, provide user-friendly error
+                    if (response.status === 404) {
+                        throw new Error('The confirmation link is invalid or has expired. Please try registering again.');
+                    } else if (response.status === 500) {
+                        throw new Error('Server error occurred. Please try again later.');
+                    } else {
+                        throw new Error('Unable to process your request. Please try again.');
+                    }
+                }
+            } else {
+                // Response is not JSON (likely HTML error page)
+                const text = await response.text();
+                if (response.status === 404) {
+                    throw new Error('The confirmation link is invalid or has expired. Please try registering again.');
+                } else if (response.status === 500) {
+                    throw new Error('Server error occurred. Please try again later.');
+                } else if (response.status === 405) {
+                    throw new Error('Invalid request. Please try registering again.');
+                } else {
+                    throw new Error('Unable to verify your email. Please try registering again.');
+                }
+            }
 
-        if (!response.ok) {
-            throw new Error(data.message || 'An error occurred');
+            if (!response.ok) {
+                // Response is OK but success field might be false
+                const errorMessage = data?.message || data?.error || 'Request failed. Please try again.';
+                throw new Error(errorMessage);
+            }
+
+            return data;
+        } catch (error: any) {
+            // If it's already a user-friendly error, re-throw it
+            if (error.message && 
+                (error.message.includes('confirmation link') || 
+                 error.message.includes('Server error') ||
+                 error.message.includes('Unable to') ||
+                 error.message.includes('Invalid request') ||
+                 error.message.includes('Please try'))) {
+                throw error;
+            }
+            
+            // Handle network/fetch errors
+            if (error.message && error.message.includes('fetch')) {
+                throw new Error('Network error. Please check your connection and try again.');
+            }
+            
+            // For any other technical errors, provide user-friendly message
+            throw new Error('Unable to verify your email. The link may be invalid or expired. Please try registering again.');
         }
-
-        return data;
     }
 
     async register(email: string, password: string) {
@@ -74,7 +133,10 @@ class ApiService {
 
     async confirmEmail(token: string) {
         return this.request<{ success: boolean; message: string }>(
-            `/api/confirm/${token}`
+            `/api/confirm/${token}`,
+            {
+                method: 'POST',
+            }
         );
     }
 
@@ -127,4 +189,5 @@ class ApiService {
 }
 
 export const apiService = new ApiService();
+
 

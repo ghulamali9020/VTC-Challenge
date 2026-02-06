@@ -18,9 +18,7 @@ class ConfirmationController extends AbstractController
         $this->entityManager = $entityManager;
     }
 
-    /**
-     * @Route("/api/confirm/{token}", name="api_confirm", methods={"GET"})
-     */
+    // Route is defined in config/routes.yaml to ensure proper priority
     public function confirm(string $token): JsonResponse
     {
         $user = $this->entityManager->getRepository(User::class)
@@ -52,4 +50,5 @@ class ConfirmationController extends AbstractController
         ], Response::HTTP_OK);
     }
 }
+
 
